@@ -181,10 +181,10 @@ function formatEmailBody(data) {
     </div>
   `;
 
-  // Add Howard's setup instructions
+  // Add Marcel's setup instructions
   html += `
     <div style="font-family: monospace; background: #f3f4f6; padding: 20px; margin-top: 32px; border-radius: 8px; font-size: 12px; color: #374151;">
-      <p style="font-weight: bold; margin-bottom: 12px;">🤖 HOWARD: Project Setup Instructions</p>
+      <p style="font-weight: bold; margin-bottom: 12px;">🎨 MARCEL: Project Setup Instructions</p>
       <p style="margin-bottom: 8px;"><strong>1. Create project:</strong> ~/AI/business/clients/${escapeHtml(data.company?.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'new-client')}/</p>
       <p style="margin-bottom: 8px;"><strong>2. Domain:</strong> ${escapeHtml(data.company?.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'client')}.briancline.co</p>
       <p style="margin-bottom: 8px;"><strong>3. Required files:</strong> index.html, feedback.html, api/submit-feedback.js, vercel.json, images/</p>
