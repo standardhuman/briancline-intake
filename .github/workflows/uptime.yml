@@ -1,0 +1,40 @@
+# Free uptime check for intake.briancline.co (instead of a paid Sentry uptime monitor).
+# Runs every 15 minutes. When a run fails, GitHub emails the person who last changed this
+# file's schedule. Note: GitHub pauses scheduled workflows after 60 days without commits to
+# the repo; re-enable it from the Actions tab if that happens.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Intake page, thank-you page and submit function respond
+        shell: bash
+        run: |
+          set -u
+          check() {
+            local label="$1" url="$2" want_status="$3" want_text="${4:-}"
+            for attempt in 1 2 3; do
+              body=$(curl -sS --max-time 20 -o /tmp/body -w '%{http_code}' -X "${5:-GET}" "$url" || echo 000)
+              if [ "$body" = "$want_status" ] && { [ -z "$want_text" ] || grep -q "$want_text" /tmp/body; }; then
+                echo "ok: $label ($body)"; return 0
+              fi
+              echo "attempt $attempt: $label returned $body"; sleep 20
+            done
+            echo "::error::$label is down or changed ($url, expected $want_status${want_text:+ and \"$want_text\"})"
+            return 1
+          }
+          status=0
+          check "intake page" "https://intake.briancline.co/" 200 "Tell me how your business runs" || status=1
+          check "thank-you page" "https://intake.briancline.co/thank-you.html" 200 "Thanks for reaching out" || status=1
+          # GET is refused by design; a 405 proves the function is deployed and running.
+          check "submit function" "https://intake.briancline.co/api/submit" 405 || status=1
+          exit $status
