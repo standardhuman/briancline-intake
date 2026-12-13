@@ -9,7 +9,7 @@ Brian's custom software intake page: one static page (Vite + Tailwind) plus two 
 - `.github/workflows/uptime.yml`: free uptime check every 15 minutes; a failed run emails Brian.
 
 ## Deploys
-Vercel project `intake-form` is connected to git: a push to `main` deploys production, a push to any other branch makes a protected preview. Never push `main` without Brian's go. The preview environment has no valid Resend key, so submits fail there on purpose (useful for testing Sentry).
+Vercel project `intake-form` is connected to git: a push to `main` deploys production, a push to any other branch makes a protected preview. Never push `main` without Brian's go. `RESEND_API_KEY` is set for Production only, so outside production `api/submit.js` skips the email and goes straight to the thank-you page (set `INTAKE_SEND_EMAIL=1` to force a send). To test Sentry on a preview, use the upload endpoint or a thrown error, not a missing key.
 
 ## Commands
 - `npm ci -s && npx vite build 2>&1 | tail -3`
