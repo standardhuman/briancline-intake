@@ -296,6 +296,11 @@
       <p class="text-gray-600 mb-8">The more detail you provide, the better I can tailor my quote to your needs.</p>
 
       <form id="intake-form" action="/api/submit" method="POST" class="space-y-8">
+        <!-- Spam trap: hidden from people, bots tend to fill it -->
+        <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;">
+          <label for="fax">Leave this empty</label>
+          <input type="text" name="fax" id="fax" tabindex="-1" autocomplete="off">
+        </div>
 
         <!-- Contact Info -->
         <div class="space-y-4">

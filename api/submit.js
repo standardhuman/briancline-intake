@@ -27,6 +27,17 @@ export default async function handler(req, res) {
       data[key] = Array.isArray(value) ? value[0] : value;
     }
 
+    // Spam trap filled in: pretend success, send nothing
+    if (data.fax) {
+      res.writeHead(302, { Location: '/thank-you.html' });
+      return res.end();
+    }
+
+    // Minimal server-side check (the browser checks these too)
+    if (!data.name || !data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      return res.status(400).json({ error: 'Name and a valid email are required' });
+    }
+
     // Format the email body
     const emailBody = formatEmailBody(data);
 
