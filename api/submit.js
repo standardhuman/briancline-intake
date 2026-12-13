@@ -38,7 +38,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Intake Form <intake@sailorskills.com>',
+        from: 'Intake Form <intake@briancline.co>',
         to: ['standardhuman@gmail.com'],
         subject: `New Project Inquiry: ${data.company || 'Unknown Company'}`,
         html: emailBody,
