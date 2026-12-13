@@ -15,12 +15,13 @@ body {
 input:focus,
 textarea:focus,
 select:focus {
-  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+  box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.2);
+  border-color: #00bcd4;
 }
 
 /* Radio button styling */
 input[type="radio"] {
-  accent-color: #111827;
+  accent-color: #00bcd4;
 }
 
 /* Button hover effects */
@@ -30,7 +31,7 @@ button[type="submit"] {
 
 button[type="submit"]:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 188, 212, 0.3);
 }
 
 button[type="submit"]:active {
@@ -39,16 +40,22 @@ button[type="submit"]:active {
 
 /* Card hover effects */
 .grid > div {
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .grid > div:hover {
   transform: translateY(-2px);
+  border-color: #00bcd4;
 }
 
 /* Smooth section transitions */
 section {
   transition: background-color 0.3s ease;
+}
+
+/* Section borders with teal accent */
+h3.border-b {
+  border-color: #00bcd4 !important;
 }
 
 /* Mobile responsive adjustments */
