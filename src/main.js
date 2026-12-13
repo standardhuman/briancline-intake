@@ -1,3 +1,33 @@
+import { inject } from '@vercel/analytics';
+import { createAnalytics, sanitizeAttribution } from './analytics.js';
+
+// Vercel Web Analytics (page views, no cookies).
+inject();
+
+// PostHog funnel: pageview, form started, submitted, failed. Privacy rules live in analytics.js
+// (event and value allowlists, no free text, no query strings; off for Do Not Track).
+const analytics = createAnalytics({
+  loadSdk: () => import('posthog-js/dist/module.slim'),
+  env: import.meta.env,
+});
+analytics.capture('$pageview', {
+  surface: 'intake',
+  ...sanitizeAttribution({ search: window.location.search, referrer: document.referrer }),
+});
+
+/** Coarse answers from the form's dropdowns only (allowlisted again in analytics.js). */
+function intakeProperties(form) {
+  const pick = (name) => form.elements[name]?.value || 'unset';
+  return {
+    surface: 'intake',
+    project_type: pick('project-type'),
+    team_size: pick('team-size'),
+    admin_hours: pick('admin-hours'),
+    tools_cost: pick('tools-cost'),
+    budget: pick('budget'),
+  };
+}
+
 // Voice Recording Handler
 class VoiceRecorder {
   constructor() {
@@ -390,6 +420,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const submitBtn = form?.querySelector('button[type="submit"]');
 
   if (form) {
+    let started = false;
+    form.addEventListener('focusin', () => {
+      if (started) return;
+      started = true;
+      analytics.capture('intake_started', { surface: 'intake' });
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -427,6 +464,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           body: formData,
         });
 
+        if (response.ok) analytics.capture('intake_submitted', intakeProperties(form));
         if (response.redirected) {
           window.location.href = response.url;
         } else if (response.ok) {
@@ -436,7 +474,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       } catch (error) {
         console.error('Form submission error:', error);
-        alert('Something went wrong sending your form. Your answers are still here, so please try again in a minute. If it keeps failing, email brian@sailorskills.com.');
+        analytics.capture('intake_failed', { surface: 'intake', step: 'submit', result: 'failed' });
+        alert('Something went wrong sending your form. Your answers are still here, so please try again in a minute. If it keeps failing, email brian@briancline.co.');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Project Inquiry';
       }

@@ -15,7 +15,10 @@
     "vite": "^5.0.10"
   },
   "dependencies": {
+    "@sentry/node": "11.20.0",
+    "@vercel/analytics": "1.6.1",
     "@vercel/blob": "^2.0.0",
-    "formidable": "^3.5.4"
+    "formidable": "^3.5.4",
+    "posthog-js": "1.438.12"
   }
 }

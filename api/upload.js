@@ -1,6 +1,7 @@
 import { put } from '@vercel/blob';
 import { IncomingForm } from 'formidable';
 import fs from 'fs';
+import { reportError } from './_sentry.js';
 
 export const config = {
   api: {
@@ -60,6 +61,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ url: blob.url });
   } catch (error) {
     console.error('Upload error:', error);
+    await reportError(error, { route: 'upload' });
     return res.status(500).json({ error: 'Upload failed' });
   }
 }

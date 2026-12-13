@@ -1,4 +1,5 @@
 import { IncomingForm } from 'formidable';
+import { reportError } from './_sentry.js';
 
 export const config = {
   api: {
@@ -58,9 +59,14 @@ export default async function handler(req, res) {
     });
 
     if (!resendResponse.ok) {
-      const error = await resendResponse.text();
-      console.error('Resend error:', error);
-      throw new Error('Failed to send email');
+      const body = await resendResponse.text();
+      console.error('Resend error:', body);
+      let detail = '';
+      try { detail = JSON.parse(body).message || ''; } catch { detail = body.slice(0, 200); }
+      const error = new Error(`Resend rejected the intake email (${resendResponse.status}): ${detail}`);
+      error.name = 'IntakeEmailError';
+      error.resendStatus = resendResponse.status;
+      throw error;
     }
 
     // Redirect to thank you page
@@ -68,6 +74,7 @@ export default async function handler(req, res) {
     return res.end();
   } catch (error) {
     console.error('Form submission error:', error);
+    await reportError(error, { route: 'submit', resend_status: error.resendStatus ?? 'none' });
     return res.status(500).json({ error: 'Failed to submit form' });
   }
 }
@@ -189,20 +196,6 @@ function formatEmailBody(data) {
   html += `
       <hr style="border: none; border-top: 1px solid #e5e7eb; margin-top: 32px;">
       <p style="color: #9ca3af; font-size: 12px;">Submitted via intake.briancline.co</p>
-    </div>
-  `;
-
-  // Add Marcel's setup instructions
-  html += `
-    <div style="font-family: monospace; background: #f3f4f6; padding: 20px; margin-top: 32px; border-radius: 8px; font-size: 12px; color: #374151;">
-      <p style="font-weight: bold; margin-bottom: 12px;">🎨 MARCEL: Project Setup Instructions</p>
-      <p style="margin-bottom: 8px;"><strong>1. Create project:</strong> ~/AI/business/clients/${escapeHtml(data.company?.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'new-client')}/</p>
-      <p style="margin-bottom: 8px;"><strong>2. Domain:</strong> ${escapeHtml(data.company?.toLowerCase().replace(/[^a-z0-9]/g, '-') || 'client')}.briancline.co</p>
-      <p style="margin-bottom: 8px;"><strong>3. Required files:</strong> index.html, feedback.html, api/submit-feedback.js, vercel.json, images/</p>
-      <p style="margin-bottom: 8px;"><strong>4. Feedback page:</strong> Progress bar (V1→V2→V3→Final), version cards, feedback form</p>
-      <p style="margin-bottom: 8px;"><strong>5. Timeline:</strong> V1 within 48h | 24h feedback | V2 by 9am | 24h feedback | V3 by 9am | Launch after approval</p>
-      <p style="margin-bottom: 8px;"><strong>6. Version control:</strong> Archive each version before publishing next (v1.html, v2.html)</p>
-      <p style="margin-bottom: 0;"><strong>Full workflow:</strong> ~/AI/business/clients/WEBSITE-WORKFLOW.md</p>
     </div>
   `;
 
