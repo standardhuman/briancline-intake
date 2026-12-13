@@ -87,25 +87,31 @@ function formatEmailBody(data) {
       title: 'About Their Business',
       fields: [
         ['Business Description', data['business-description']],
-        ['Current Website', data['current-website']],
-        ['What\'s Working', data['site-working']],
-        ['What\'s NOT Working', data['site-frustrations']],
-        ['Ideal Customer', data['ideal-customer']],
-        ['Market Positioning', data.positioning],
+        ['Team Size', data['team-size']],
+        ['Admin Hours / Week', data['admin-hours']],
       ],
     },
     {
-      title: 'Project Details',
+      title: 'How They Work Today',
       fields: [
-        ['How Customers Find Them', data['lead-source']],
-        ['Primary Conversion Goal', data['conversion-goal']],
-        ['Project Type', data['project-type']],
-        ['Pages Needed', data['pages-needed']],
-        ['Features', data.features],
+        ['Looking For', data['project-type']],
+        ['Current Tools', data['current-tools']],
+        ['Tools Cost / Month', data['tools-cost']],
+        ['Typical Job Workflow', data.workflow],
+        ['Falls Through the Cracks', data['pain-points']],
+        ['Customer Experience Wanted', data['customer-experience']],
       ],
     },
     {
-      title: 'Assets & Content',
+      title: 'Website',
+      fields: [
+        ['Current Website', data['current-website']],
+        ['Visitors Should', data['conversion-goal']],
+        ['How Customers Find Them', data['lead-source']],
+      ],
+    },
+    {
+      title: 'Website Content',
       fields: [
         ['Has Logo', data['has-logo']],
         ['Has Photos', data['has-photos']],
@@ -119,12 +125,6 @@ function formatEmailBody(data) {
         ['Why They Like Them', data['inspiration-why']],
         ['Timeline', data.timeline],
         ['Budget', data.budget],
-      ],
-    },
-    {
-      title: 'After Launch',
-      fields: [
-        ['Post-Launch Preference', data['post-launch']],
       ],
     },
     {
