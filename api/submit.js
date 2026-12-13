@@ -128,12 +128,6 @@ function formatEmailBody(data) {
       ],
     },
     {
-      title: 'After Launch',
-      fields: [
-        ['Post-Launch Preference', data['post-launch']],
-      ],
-    },
-    {
       title: 'Additional Info',
       fields: [
         ['Additional Details', data.additional],
