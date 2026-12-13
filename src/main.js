@@ -230,10 +230,16 @@ class FileUploader {
   }
 
   addFiles(newFiles) {
+    const tooBig = [];
     for (const file of newFiles) {
-      if (file.type.startsWith('image/') && this.files.length < 10) {
+      if (file.type.startsWith('image/') && file.size > 4 * 1024 * 1024) {
+        tooBig.push(file.name);
+      } else if (file.type.startsWith('image/') && this.files.length < 10) {
         this.files.push(file);
       }
+    }
+    if (tooBig.length) {
+      alert(`These images are over 4 MB and were not added: ${tooBig.join(', ')}. Try a smaller copy or a screenshot.`);
     }
     this.updateUI();
   }
@@ -430,7 +436,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       } catch (error) {
         console.error('Form submission error:', error);
-        alert('Something went wrong. Please try again.');
+        alert('Something went wrong sending your form. Your answers are still here, so please try again in a minute. If it keeps failing, email brian@sailorskills.com.');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Project Inquiry';
       }
