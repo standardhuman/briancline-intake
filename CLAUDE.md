@@ -6,7 +6,7 @@ Brian's custom software intake page: one static page (Vite + Tailwind) plus two 
 - `index.html`: the whole page and form. `src/main.js`: form handling, uploads, analytics calls. `src/analytics.js`: PostHog privacy wrapper ported from the briancline.co repo (keep them in step).
 - `api/submit.js`: emails each inquiry to Brian through Resend, from `intake@briancline.co` (briancline.co is the verified Resend domain). Spam trap field `fax`. `api/upload.js`: images and audio only, 4 MB max, to Vercel Blob (public).
 - `api/_sentry.js`: error reporting to Sentry project `sailorskillscom/briancline-intake`; production issues email Brian.
-- `.github/workflows/uptime.yml`: free uptime check every 15 minutes; a failed run emails Brian.
+- `api/uptime-check.js` + `api/_uptime.js`: uptime check every 10 minutes on Vercel Schedules (`vercel.json` `schedules.intake-uptime`, private function target). A failure is reported to Sentry, whose production alert emails Brian (one email per new or reappeared issue; resolve it after an outage). `.github/workflows/uptime.yml` is now manual-only.
 
 ## Deploys
 Vercel project `intake-form` is connected to git: a push to `main` deploys production, a push to any other branch makes a protected preview. Never push `main` without Brian's go. `RESEND_API_KEY` is set for Production only, so outside production `api/submit.js` skips the email and goes straight to the thank-you page (set `INTAKE_SEND_EMAIL=1` to force a send). To test Sentry on a preview, use the upload endpoint or a thrown error, not a missing key.

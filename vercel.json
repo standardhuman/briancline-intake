@@ -1,7 +1,32 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/tide/static/:path(.*)", "destination": "https://us-assets.i.posthog.com/static/:path" },
-    { "source": "/tide/array/:path(.*)", "destination": "https://us-assets.i.posthog.com/array/:path" },
-    { "source": "/tide/:path(.*)", "destination": "https://us.i.posthog.com/:path" }
-  ]
+    {
+      "source": "/tide/static/:path(.*)",
+      "destination": "https://us-assets.i.posthog.com/static/:path"
+    },
+    {
+      "source": "/tide/array/:path(.*)",
+      "destination": "https://us-assets.i.posthog.com/array/:path"
+    },
+    {
+      "source": "/tide/:path(.*)",
+      "destination": "https://us.i.posthog.com/:path"
+    }
+  ],
+  "functions": {
+    "api/uptime-check.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "intake-uptime": {
+      "schedule": "*/10 * * * *",
+      "function": "api/uptime-check"
+    }
+  }
 }

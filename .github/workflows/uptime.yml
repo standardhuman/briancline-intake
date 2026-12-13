@@ -1,13 +1,9 @@
-# Free uptime check for intake.briancline.co (instead of a paid Sentry uptime monitor).
-# Runs every 15 minutes (at :07, :22, :37, :52). When a run fails, GitHub emails the person who last changed this
-# file's schedule. Note: GitHub pauses scheduled workflows after 60 days without commits to
-# the repo; re-enable it from the Actions tab if that happens.
+# Manual uptime check for intake.briancline.co (Actions tab > Uptime check > Run workflow).
+# The scheduled check now runs on Vercel (api/uptime-check.js, vercel.json "schedules"),
+# because GitHub never started this workflow's schedule (Dec 12 to 13, 0 scheduled runs).
 name: Uptime check
 
 on:
-  schedule:
-    # Offset minutes: GitHub delays or drops schedules at :00/:15/:30/:45 under load.
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions: {}
