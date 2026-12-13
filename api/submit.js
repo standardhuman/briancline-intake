@@ -39,6 +39,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Name and a valid email are required' });
     }
 
+    // Only production emails Brian. Previews and local runs have no Resend key on purpose
+    // (Vercel sets RESEND_API_KEY for Production only), so they stop here instead of
+    // failing with a 401. INTAKE_SEND_EMAIL=1 forces a real send outside production.
+    if (process.env.VERCEL_ENV !== 'production' && process.env.INTAKE_SEND_EMAIL !== '1') {
+      console.log(`[intake] ${process.env.VERCEL_ENV || 'local'}: email not sent (${Object.keys(data).length} fields)`);
+      res.writeHead(302, { Location: '/thank-you.html' });
+      return res.end();
+    }
+
     // Format the email body
     const emailBody = formatEmailBody(data);
 
